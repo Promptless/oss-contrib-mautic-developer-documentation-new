@@ -1,18 +1,6 @@
 Implementing translation support to entities
 ############################################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
 Mautic provides helper interfaces and traits to add translated-content support to an entity.
 
 ``Mautic\CoreBundle\Entity\TranslationInterface``
@@ -27,10 +15,14 @@ Mautic provides helper interfaces and traits to add translated-content support t
 ``Mautic\CoreBundle\Doctrine\TranslationMigrationTrait``
     This trait helps generate schema that matches the entity. Call ``$this->addTranslationSchema()`` to use it.
 
+.. vale off
+
 Translated entity form
 **********************
 
-Add ``language`` and ``translationParent`` fields to the entity's form type, using an ``IdToEntityModelTransformer`` to convert the parent ID to an entity:
+.. vale on
+
+Add ``language`` and ``translationParent`` fields to the entity's ``AbstractType`` subclass, using an ``IdToEntityModelTransformer`` to convert the parent ID to an entity:
 
 .. code-block:: php
 
