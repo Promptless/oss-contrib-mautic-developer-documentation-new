@@ -1,23 +1,15 @@
+.. vale off
+
 Manipulating Contacts
 #####################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
 .. vale on
 
-Many Plugins that extend Mautic manipulate Contacts in one way or another. This page summarizes how to obtain the current Contact and work with Contact data.
+Many Plugins that extend Mautic manipulate Contacts in one way or another. Here's how to obtain the current Contact and work with Contact data.
 
 .. note::
 
-   Contacts were originally called "leads." Much of the code still refers to Contacts as leads - for example, the ``lead`` model key and the ``Lead`` entity.
+   Mautic's code base still uses the earlier name for Contacts - for example, the ``lead`` model key and the ``Lead`` entity.
 
 Obtain the ``Mautic\LeadBundle\Model\LeadModel`` to read and set the currently tracked Contact. Inject it directly into your service, or use the ``getModel('lead')`` helper in a controller:
 
@@ -48,12 +40,16 @@ Obtain the ``Mautic\LeadBundle\Model\LeadModel`` to read and set the currently t
 Contact tracking
 ****************
 
-Contacts are tracked by two cookies. The first records the ID that Mautic tracks the Contact under. The second tracks the Contact's activity for the current session; it defaults to 30 minutes and resets on each interaction. ``mautic_session_id`` holds the Contact's current session ID, which in turn names the cookie that holds the Contact's ID.
+Mautic tracks Contacts with two cookies. The first records the ID that Mautic tracks the Contact under. The second tracks the Contact's activity for the current session. It defaults to 30 minutes and resets on each interaction. ``mautic_session_id`` holds the Contact's current session ID, which in turn names the cookie that holds the Contact's ID.
 
-A cookie named ``mtc_id`` is also placed on any domain with ``mtc.js`` embedded that is allowed by Mautic's CORS settings. It contains the ID of the currently tracked Contact.
+Mautic also places a cookie named ``mtc_id`` on any domain that embeds ``mtc.js`` and that Mautic's CORS settings allow. It contains the ID of the currently tracked Contact.
+
+.. vale off
 
 Creating new Contacts
 *********************
+
+.. vale on
 
 To create a new Contact, use the ``Mautic\LeadBundle\Entity\Lead`` entity. Before saving, you can inspect the unique identifier fields to detect and merge duplicate Contacts:
 
