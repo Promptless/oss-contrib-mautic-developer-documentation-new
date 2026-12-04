@@ -1,23 +1,56 @@
+.. vale off
+
 Pages
 #####
 
+.. vale on
+
+Use this endpoint to manipulate and obtain details on Mautic's Landing Pages.
+
 .. vale off
 
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+Permissions
+***********
 
 .. vale on
 
-Use this endpoint to obtain details on Mautic's Landing Pages.
+The Landing Pages API uses the ``page:pages`` permission set. The ``own`` levels apply to Landing Pages that the User created, and the ``other`` levels apply to Landing Pages that other Users created. Each endpoint requires the permissions listed in its section.
 
-**Using Mautic's API Library**
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
 
-You can interact with this API through the :xref:`Mautic API Library` as follows, or use the various http endpoints as described in this document.
+   * - Permission
+     - Description
+   * - ``page:pages:viewown``
+     - View your own Landing Pages
+   * - ``page:pages:viewother``
+     - View Landing Pages that other Users created
+   * - ``page:pages:create``
+     - Create new Landing Pages
+   * - ``page:pages:editown``
+     - Edit your own Landing Pages
+   * - ``page:pages:editother``
+     - Edit Landing Pages that other Users created
+   * - ``page:pages:deleteown``
+     - Delete your own Landing Pages
+   * - ``page:pages:deleteother``
+     - Delete Landing Pages that other Users created
+   * - ``page:pages:publishown``
+     - Set the availability and the activation dates of your own Landing Pages
+   * - ``page:pages:publishother``
+     - Set the availability and the activation dates of Landing Pages that other Users created
+   * - ``page:pages:full``
+     - Full access to all Landing Page operations
+
+Using the Mautic API library
+****************************
+
+.. vale off
+
+You can interact with this API using the :xref:`Mautic API Library` as below, or the various HTTP endpoints described in this document.
+
+.. vale on
 
 .. code-block:: php
 
@@ -26,18 +59,20 @@ You can interact with this API through the :xref:`Mautic API Library` as follows
    use Mautic\Auth\ApiAuth;
 
    // ...
-   $initAuth   = new ApiAuth();
-   $auth       = $initAuth->newAuth($settings);
-   $apiUrl     = "https://example.com";
-   $api        = new MauticApi();
-   $pageApi    = $api->newApi("pages", $auth, $apiUrl);
+   $initAuth = new ApiAuth();
+   $auth     = $initAuth->newAuth($settings);
+   $apiUrl   = "https://example.com";
+   $api      = new MauticApi();
+   $pageApi  = $api->newApi("pages", $auth, $apiUrl);
 
 .. vale off
 
-Get Page
-********
+Get Landing Page
+****************
 
 .. vale on
+
+Retrieves an individual Landing Page.
 
 .. code-block:: php
 
@@ -46,171 +81,253 @@ Get Page
    //...
    $page = $pageApi->get($id);
 
-.. code-block:: json
-
-   {
-       "page": {
-           "id": 3,
-           "title": "Webinar Landing Page",
-           "description": null,
-           "isPublished": true,
-           "publishUp": null,
-           "publishDown": null,
-           "dateAdded": "2015-07-15T15:06:02-05:00",
-           "createdBy": 1,
-           "createdByUser": "Joe Smith",
-           "dateModified": "2015-07-20T13:11:56-05:00",
-           "modifiedBy": 1,
-           "modifiedByUser": "Joe Smith",
-           "category": "Events",
-           "language": "en",
-           "template": "blank",
-           "customHtml": "<html>Landing Page HTML</html>",
-           "hits": 0,
-           "uniqueHits": 0,
-           "variantHits": 0,
-           "revision": 1,
-           "metaDescription": null,
-           "redirectType": null,
-           "redirectUrl": null,
-           "translationChildren": [],
-           "translationParent": null,
-           "variantChildren": [],
-           "variantParent": null,
-           "variantSettings": [],
-           "variantStartDate": null
-       }
-   }
-
-Get an individual Landing Page by ID.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``GET /pages/ID``
 
+**Required permission:** ``page:pages:viewown`` for a Landing Page you created, or ``page:pages:viewother`` for a Landing Page that another User created.
+
+.. _get Landing Page response:
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the Landing Page.
+* Returns ``404 Not Found`` when the Landing Page ID doesn't exist.
+
+.. code-block:: json
+
+   {
+       "page": {
+           "isPublished": true,
+           "dateAdded": "2026-03-02T09:15:21+00:00",
+           "dateModified": "2026-03-04T14:02:47+00:00",
+           "createdBy": 1,
+           "createdByUser": "Admin Mautic",
+           "modifiedBy": 1,
+           "modifiedByUser": "Admin Mautic",
+           "id": 3,
+           "title": "Spring webinar registration",
+           "alias": "spring-webinar-registration",
+           "category": {
+               "createdByUser": "Admin Mautic",
+               "modifiedByUser": null,
+               "id": 2,
+               "title": "Events",
+               "alias": "events",
+               "description": null,
+               "color": null,
+               "bundle": "page"
+           },
+           "language": "en",
+           "publishUp": null,
+           "publishDown": null,
+           "hits": 42,
+           "uniqueHits": 37,
+           "variantHits": 0,
+           "revision": 3,
+           "metaDescription": "Register for the spring product webinar.",
+           "redirectType": null,
+           "redirectUrl": null,
+           "isPreferenceCenter": false,
+           "noIndex": false,
+           "variantSettings": [],
+           "variantStartDate": null,
+           "variantParent": null,
+           "variantChildren": [],
+           "translationParent": null,
+           "translationChildren": [],
+           "template": "blank",
+           "customHtml": "<!DOCTYPE html><html><head><title>Spring webinar registration</title></head><body><h1>Spring webinar</h1></body></html>",
+           "projects": []
+       }
+   }
+
+.. _get Landing Page properties:
+
 .. vale off
 
-**Response**
+Landing Page properties
+-----------------------
 
 .. vale on
 
-``Expected Response Code: 200``
-
-See JSON code example.
-
-**Page properties**
+.. vale off
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
      - Type
      - Description
+   * - ``isPublished``
+     - boolean
+     - Landing Page availability status
+   * - ``dateAdded``
+     - datetime
+     - Landing Page record creation date and time
+   * - ``dateModified``
+     - datetime
+     - Landing Page record last modification date and time
+   * - ``createdBy``
+     - integer
+     - ID of the User who created the Landing Page
+   * - ``createdByUser``
+     - string
+     - Name of the User who created the Landing Page
+   * - ``modifiedBy``
+     - integer
+     - ID of the User who last modified the Landing Page
+   * - ``modifiedByUser``
+     - string
+     - Name of the User who last modified the Landing Page
    * - ``id``
-     - int
+     - integer
      - ID of the Landing Page
    * - ``title``
      - string
      - Title of the Landing Page
-   * - ``description``
-     - string/null
-     - Description of the Landing Page
    * - ``alias``
      - string
-     - Used to generate the URL for the Landing Page
-   * - ``isPublished``
-     - boolean
-     - Published state
-   * - ``publishUp``
-     - datetime/null
-     - Date/time when the Landing Page should be published
-   * - ``publishDown``
-     - datetime/null
-     - Date/time the Landing Page should be unpublished
-   * - ``dateAdded``
-     - datetime
-     - Date/time the Landing Page was created
-   * - ``createdBy``
-     - int
-     - ID of the User that created the Landing Page
-   * - ``createdByUser``
-     - string
-     - Name of the User that created the Landing Page
-   * - ``dateModified``
-     - datetime/null
-     - Date/time the Landing Page was last modified
-   * - ``modifiedBy``
-     - int
-     - ID of the User that last modified the Landing Page
-   * - ``modifiedByUser``
-     - string
-     - Name of the User that last modified the Landing Page
+     - Alias that Mautic uses to build the Landing Page URL
+   * - ``category``
+     - object/null
+     - The Category assigned to the Landing Page. ``null`` when the Landing Page has no Category
    * - ``language``
      - string
-     - Language locale of the Landing Page
-   * - ``template``
-     - string
-     - Template of the Landing Page
-   * - ``customHtml``
-     - string
-     - Static HTML of the Landing Page
+     - Language code of the Landing Page, such as ``en`` or ``fr``
+   * - ``publishUp``
+     - datetime/null
+     - Activation date and time for the Landing Page
+   * - ``publishDown``
+     - datetime/null
+     - Deactivation date and time for the Landing Page
    * - ``hits``
-     - int
-     - Total Landing Page hit count
+     - integer
+     - **Read-only.** Total number of visits to the Landing Page
    * - ``uniqueHits``
-     - int
-     - Unique Landing Page hit count
-   * - ``revision``
-     - int
-     - Landing Page revision
-   * - ``metaDescription``
-     - string
-     - Meta description for the Landing Page's ``<head>``
-   * - ``redirectType``
-     - int
-     - If unpublished, redirect with 301 or 302
-   * - ``redirectUrl``
-     - string
-     - If unpublished, the URL to redirect to if ``redirectType`` is set
-   * - ``translationChildren``
-     - array
-     - Array of Page entities for translations of this Landing Page
-   * - ``translationParent``
-     - object
-     - The parent/main Landing Page if this is a translation
+     - integer
+     - **Read-only.** Number of unique visits to the Landing Page
    * - ``variantHits``
-     - int
-     - Hit count since variantStartDate
-   * - ``variantChildren``
-     - array
-     - Array of Page entities for variants of this Landing Page
-   * - ``variantParent``
-     - object
-     - The parent/main Landing Page if this is a variant (A/B test)
+     - integer
+     - **Read-only.** Number of visits since ``variantStartDate``
+   * - ``revision``
+     - integer
+     - **Read-only.** Revision number of the Landing Page. Each edit increases it by one
+   * - ``metaDescription``
+     - string/null
+     - Meta description for the ``<head>`` of the Landing Page
+   * - ``redirectType``
+     - string/null
+     - HTTP status code that Mautic uses to redirect visitors when the Landing Page is unavailable - ``301``, ``302``, ``303``, ``307``, or ``308``. ``null`` when the Landing Page has no redirect
+   * - ``redirectUrl``
+     - string/null
+     - URL that Mautic redirects visitors to when ``redirectType`` is set
+   * - ``isPreferenceCenter``
+     - boolean/null
+     - Preference center status - ``true`` if the Landing Page is a preference center page that Emails can link to for managing Contact preferences
+   * - ``noIndex``
+     - boolean/null
+     - Search indexing status - ``true`` adds a ``noindex`` robots meta tag to the Landing Page
    * - ``variantSettings``
-     - array
-     - The properties of the A/B test
+     - object/array
+     - A/B test settings of the Landing Page, such as ``weight`` - the percentage of traffic the variant receives - and ``winnerCriteria``, such as ``page.dwelltime``. An empty array ``[]`` when the Landing Page has no A/B test settings
    * - ``variantStartDate``
      - datetime/null
-     - The date/time the A/B test began
+     - **Read-only.** Date and time when the A/B test started
+   * - ``variantParent``
+     - object/null
+     - The parent Landing Page when this Landing Page is an A/B test variant
+   * - ``variantChildren``
+     - array
+     - **Read-only.** A/B test variants of this Landing Page
+   * - ``translationParent``
+     - object/null
+     - The parent Landing Page when this Landing Page is a translation
+   * - ``translationChildren``
+     - array
+     - **Read-only.** Translations of this Landing Page
+   * - ``template``
+     - string/null
+     - Theme that the Landing Page uses, such as ``blank``
+   * - ``customHtml``
+     - string/null
+     - HTML content of the Landing Page
+   * - ``projects``
+     - array
+     - Projects assigned to the Landing Page. Each Project contains its ``id`` and ``name``
+
+.. vale on
 
 .. vale off
 
-List Pages
-**********
+List Landing Pages
+******************
 
 .. vale on
+
+Retrieves a list of Landing Pages. The list contains only top-level Landing Pages, so it doesn't include A/B test variants or translations. To get those, use the ``variantChildren`` and ``translationChildren`` properties of their parent Landing Page.
 
 .. code-block:: php
 
    <?php
-   // ...
 
+   //...
    $pages = $pageApi->getList($searchFilter, $start, $limit, $orderBy, $orderByDir, $publishedOnly, $minimal);
+
+.. vale off
+
+HTTP request
+============
+
+.. vale on
+
+``GET /pages``
+
+**Required permission:** ``page:pages:viewown`` or ``page:pages:viewother``. With only ``page:pages:viewown``, the list contains only the Landing Pages you created.
+
+Query parameters
+----------------
+
+.. list-table::
+   :widths: 20 20 60
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``search``
+     - string
+     - String or search command to filter Landing Pages, such as ``is:published`` or ``lang:en``. A plain string matches the title and alias
+   * - ``start``
+     - integer
+     - Starting row for the returned Landing Pages - defaults to 0
+   * - ``limit``
+     - integer
+     - Maximum number of Landing Pages to return - defaults to the list limit set in Mautic's Configuration
+   * - ``orderBy``
+     - string
+     - Property to sort by, such as ``title`` or ``dateAdded``. Defaults to ``title``
+   * - ``orderByDir``
+     - string
+     - Order direction - ``asc`` or ``desc``. Defaults to ``asc``
+   * - ``published``
+     - boolean
+     - Returns only Landing Pages whose ``isPublished`` value is ``true``
+   * - ``minimal``
+     - boolean
+     - Returns only the ``id``, ``title``, ``alias``, ``category``, availability, date, and User properties of each Landing Page
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the Landing Pages list.
 
 .. code-block:: json
 
@@ -218,258 +335,388 @@ List Pages
        "total": 1,
        "pages": [
            {
-               "id": 3,
-               "title": "Webinar Landing Page",
-               "description": null,
                "isPublished": true,
+               "dateAdded": "2026-03-02T09:15:21+00:00",
+               "dateModified": "2026-03-04T14:02:47+00:00",
+               "createdBy": 1,
+               "createdByUser": "Admin Mautic",
+               "modifiedBy": 1,
+               "modifiedByUser": "Admin Mautic",
+               "id": 3,
+               "title": "Spring webinar registration",
+               "alias": "spring-webinar-registration",
+               "category": {
+                   "createdByUser": "Admin Mautic",
+                   "modifiedByUser": null,
+                   "id": 2,
+                   "title": "Events",
+                   "alias": "events",
+                   "description": null,
+                   "color": null,
+                   "bundle": "page"
+               },
+               "language": "en",
                "publishUp": null,
                "publishDown": null,
-               "dateAdded": "2015-07-15T15:06:02-05:00",
-               "createdBy": 1,
-               "createdByUser": "Joe Smith",
-               "dateModified": "2015-07-20T13:11:56-05:00",
-               "modifiedBy": 1,
-               "modifiedByUser": "Joe Smith",
-               "category": "Events",
-               "language": "en",
-               "template": "blank",
-               "hits": 0,
-               "uniqueHits": 0,
+               "hits": 42,
+               "uniqueHits": 37,
                "variantHits": 0,
-               "revision": 1,
-               "metaDescription": null,
+               "revision": 3,
+               "metaDescription": "Register for the spring product webinar.",
                "redirectType": null,
                "redirectUrl": null,
-               "translationChildren": [],
-               "translationParent": null,
-               "variantChildren": [],
-               "variantParent": null,
+               "isPreferenceCenter": false,
+               "noIndex": false,
                "variantSettings": [],
-               "variantStartDate": null
+               "variantStartDate": null,
+               "variantParent": null,
+               "variantChildren": [],
+               "translationParent": null,
+               "translationChildren": [],
+               "template": "blank",
+               "customHtml": "<!DOCTYPE html><html><head><title>Spring webinar registration</title></head><body><h1>Spring webinar</h1></body></html>",
+               "projects": []
            }
        ]
    }
 
-Returns a list of Landing Pages available to the User.
-
-.. vale off
-
-**HTTP Request**
-
-.. vale on
-
-``GET /pages``
-
-.. vale off
-
-**Query Parameters**
-
-.. vale on
+Properties
+----------
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
+     - Type
      - Description
-   * - ``search``
-     - String or search command to filter entities by.
-   * - ``start``
-     - Starting row for the entities returned. Defaults to 0.
-   * - ``limit``
-     - Limit number of entities to return. Defaults to the system configuration for pagination (30).
-   * - ``orderBy``
-     - Column to sort by. Can use any column listed in the response.
-   * - ``orderByDir``
-     - Sort direction: ``asc`` or ``desc``.
-   * - ``publishedOnly``
-     - Only return currently published entities.
-   * - ``minimal``
-     - Return only array of entities without additional lists in it.
+   * - ``total``
+     - integer
+     - Total count of Landing Pages
+   * - ``pages``
+     - array
+     - List of Landing Pages
+
+For the other properties, refer to :ref:`Landing Page properties <get Landing Page properties>`.
 
 .. vale off
 
-**Response**
+Create Landing Page
+*******************
 
 .. vale on
 
-``Expected Response Code: 200``
-
-See JSON code example.
-
-.. vale off
-
-**Properties**
-
-.. vale on
-
-Same as `Get Page <#get-page>`_.
-
-.. vale off
-
-Create Page
-***********
-
-.. vale on
+Creates a new Landing Page.
 
 .. code-block:: php
 
    <?php
 
-   $data = array(
-       'title'       => 'Page A',
-       'description' => 'This is my first Landing Page created via API.',
-       'isPublished' => 1
-   );
+   $data = [
+       'title'           => 'Spring webinar registration', // Required
+       'language'        => 'en',
+       'template'        => 'blank',
+       'customHtml'      => '<!DOCTYPE html><html><head><title>Spring webinar registration</title></head><body><h1>Spring webinar</h1></body></html>',
+       'metaDescription' => 'Register for the spring product webinar.',
+       'category'        => 2,
+       'isPublished'     => true,
+   ];
 
    $page = $pageApi->create($data);
 
-Create a new Landing Page.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``POST /pages/new``
 
+**Required permission:** ``page:pages:create``. To set ``isPublished``, ``publishUp``, or ``publishDown``, the request also requires ``page:pages:publishown`` or ``page:pages:publishother``. Without either, Mautic creates the Landing Page as unavailable and ignores the activation dates.
+
+.. _create Landing Page POST parameters:
+
+POST parameters
+---------------
+
 .. vale off
 
-**Post Parameters**
-
-.. vale on
-
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
+     - Type
      - Description
    * - ``title``
-     - Page title is the only required field
+     - string
+     - **Required.**
+
+       Title of the Landing Page
    * - ``alias``
-     - Used to generate the URL for the Landing Page
-   * - ``description``
-     - A description of the Landing Page.
-   * - ``isPublished``
-     - A value of 0 or 1
+     - string
+     - Alias that Mautic uses to build the Landing Page URL. When you leave it out, Mautic generates the alias from the title. Mautic adds a number to the end of the alias when another Landing Page already uses it
    * - ``language``
-     - Language locale of the Landing Page
+     - string
+     - Language code of the Landing Page, such as ``en`` or ``fr``. Defaults to ``en``
+   * - ``template``
+     - string
+     - Name of the Theme that the Landing Page uses, such as ``blank``
+   * - ``customHtml``
+     - string
+     - HTML content of the Landing Page
+   * - ``category``
+     - integer
+     - ID of the Category to assign to the Landing Page
+   * - ``projects``
+     - array
+     - IDs of the Projects to assign to the Landing Page. Requires the ``project:project:associate`` permission - without it, Mautic ignores this parameter
+   * - ``isPublished``
+     - boolean
+     - Landing Page availability status. Defaults to ``true``
+   * - ``publishUp``
+     - datetime
+     - Activation date and time for the Landing Page
+   * - ``publishDown``
+     - datetime
+     - Deactivation date and time for the Landing Page
    * - ``metaDescription``
-     - Meta description for the Landing Page's ``<head>``
+     - string
+     - Meta description for the ``<head>`` of the Landing Page
+   * - ``headScript``
+     - string
+     - Script to add inside the ``<head>`` of the Landing Page, enclosed in ``<script>`` tags. The API doesn't return this value
+   * - ``footerScript``
+     - string
+     - Script to add before the end of the ``<body>`` of the Landing Page, enclosed in ``<script>`` tags. The API doesn't return this value
    * - ``redirectType``
-     - If unpublished, redirect with 301 or 302
+     - integer
+     - HTTP status code that Mautic uses to redirect visitors when the Landing Page is unavailable - ``301``, ``302``, ``303``, ``307``, or ``308``
    * - ``redirectUrl``
-     - If unpublished, the URL to redirect to if ``redirectType`` is set
+     - string
+     - URL to redirect visitors to. Required when you set ``redirectType``, and must be a valid URL
+   * - ``isPreferenceCenter``
+     - boolean
+     - Preference center status - set to ``true`` to make the Landing Page a preference center page that Emails can link to for managing Contact preferences
+   * - ``noIndex``
+     - boolean
+     - Search indexing status - set to ``true`` to add a ``noindex`` robots meta tag to the Landing Page
+   * - ``translationParent``
+     - integer
+     - ID of the parent Landing Page when this Landing Page is a translation
+   * - ``variantParent``
+     - integer
+     - ID of the parent Landing Page when this Landing Page is an A/B test variant
+   * - ``variantSettings``
+     - object
+     - A/B test settings for a variant. Applies only when ``variantParent`` is set, and requires both of these keys:
+
+       * ``weight``: percentage of traffic the variant receives. The weights of all variants in the test can't add up to more than 100
+       * ``winnerCriteria``: how Mautic chooses the winning variant, such as ``page.dwelltime`` or ``page.bouncerate``
+
+.. vale on
+
+Response
+========
+
+* Returns ``201 Created`` when the request successfully creates a Landing Page.
+
+The response is a JSON object similar to :ref:`Get Landing Page <get Landing Page response>`.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
 
 .. vale off
 
-**Response**
+Create batch Landing Pages
+**************************
 
 .. vale on
 
-``Expected Response Code: 201``
-
-.. vale off
-
-**Properties**
-
-.. vale on
-
-Same as `Get Page <#get-page>`_.
-
-.. vale off
-
-Edit Page
-*********
-
-.. vale on
+Creates multiple Landing Pages in a single request.
 
 .. code-block:: php
 
    <?php
 
-   $id   = 1;
-   $data = array(
-       'title'       => 'New Landing Page title',
-       'isPublished' => 0
-   );
+   $data = [
+       [
+           'title'    => 'Spring webinar registration',
+           'language' => 'en',
+       ],
+       [
+           'title'    => 'Inscription au webinaire de printemps',
+           'language' => 'fr',
+       ],
+   ];
 
-   // Create a new Landing Page if ID 1 isn't found?
+   $pages = $pageApi->createBatch($data);
+
+.. vale off
+
+HTTP request
+============
+
+.. vale on
+
+``POST /pages/batch/new``
+
+**Required permission:** ``page:pages:create``. To set ``isPublished``, ``publishUp``, or ``publishDown``, the request also requires ``page:pages:publishown`` or ``page:pages:publishother``.
+
+POST parameters
+---------------
+
+Pass an array of Landing Page objects. Each Landing Page object accepts the same parameters as those described in :ref:`Create Landing Page <create Landing Page POST parameters>`.
+
+Response
+========
+
+* Returns ``201 Created`` when the request completes. The ``statusCodes`` array holds the result for each Landing Page, in the order of the request.
+* Each status code is ``201`` for a created Landing Page, or the error code for a Landing Page that Mautic couldn't create.
+
+The response contains a ``pages`` array of Landing Page objects similar to :ref:`Get Landing Page <get Landing Page response>` and a ``statusCodes`` array. When any Landing Page in the batch fails, the response also contains an ``errors`` object.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
+
+.. vale off
+
+.. _edit Landing Page:
+
+Edit Landing Page
+*****************
+
+.. vale on
+
+Edits a Landing Page. Each edit increases the ``revision`` of the Landing Page by one.
+
+This operation supports ``PUT`` or ``PATCH`` depending on the desired behavior:
+
+* ``PUT``: **full replacement**. The request creates a new Landing Page if the ID is missing. The new Landing Page gets the next available ID, not the ID in the URL. If the ID exists, the request clears all existing data and replaces it with the provided values. Fields you leave out of the request reset - for example, ``metaDescription`` becomes ``null``.
+* ``PATCH``: **partial update**. The request only updates field values based on the request data. The request fails when the Landing Page ID doesn't exist.
+
+.. code-block:: php
+
+   <?php
+
+   $id   = 3;
+   $data = [
+       'title'           => 'Spring webinar registration',
+       'language'        => 'en',
+       'metaDescription' => 'Register for the spring product webinar on April 15.',
+   ];
+
+   // Create a new Landing Page if ID 3 isn't found
    $createIfNotFound = true;
 
    $page = $pageApi->edit($id, $data, $createIfNotFound);
 
-Edit a Landing Page. Note that this supports PUT or PATCH depending on the desired behavior.
-
-**PUT** creates a Landing Page if the given ID doesn't exist and clears all the Landing Page information, adds the information from the request.
-**PATCH** fails if the Landing Page with the given ID doesn't exist and updates the Landing Page field values with the values from the request.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
-To edit a Landing Page and return a 404 if the Landing Page isn't found:
+* ``PUT /pages/ID/edit``: updates an existing Landing Page or creates a new one when the ID doesn't exist.
+* ``PATCH /pages/ID/edit``: updates an existing Landing Page. The request fails when the ID doesn't exist.
 
-``PATCH /pages/ID/edit``
+**Required permission:** ``page:pages:editown`` for a Landing Page you created, or ``page:pages:editother`` for a Landing Page that another User created. When ``PUT`` creates a new Landing Page, the request also requires ``page:pages:create``. To change ``isPublished``, ``publishUp``, or ``publishDown``, the request also requires ``page:pages:publishown`` for a Landing Page you created, or ``page:pages:publishother`` for a Landing Page that another User created. Without it, Mautic ignores those parameters.
 
-To edit a Landing Page and create a new one if the Landing Page isn't found:
+POST parameters
+---------------
 
-``PUT /pages/ID/edit``
+Accepts the same parameters as those described in :ref:`Create Landing Page <create Landing Page POST parameters>`. All parameters are optional for ``PATCH``. A ``PUT`` request that updates an existing Landing Page must include ``title`` and ``language``, and ``variantSettings`` when the Landing Page is an A/B test variant.
 
-.. vale off
+.. note::
 
-**Post Parameters**
+   When an edit changes a Landing Page that's part of an A/B test, Mautic restarts the test. It resets ``variantHits`` to ``0`` and sets ``variantStartDate`` to the current date and time for every Landing Page in the test.
 
-.. vale on
+Response
+========
 
-.. list-table::
-   :header-rows: 1
+* ``PUT``: returns ``200 OK`` when the request successfully updates the Landing Page or ``201 Created`` when the request creates a Landing Page.
+* ``PATCH``: returns ``200 OK`` when the request successfully updates the Landing Page or ``404 Not Found`` error when the Landing Page ID doesn't exist.
 
-   * - Name
-     - Description
-   * - ``title``
-     - Page title is the only required field
-   * - ``alias``
-     - Name alias generated automatically if not set
-   * - ``description``
-     - A description of the Landing Page.
-   * - ``isPublished``
-     - A value of 0 or 1
-   * - ``language``
-     - Language locale of the Landing Page
-   * - ``metaDescription``
-     - Meta description for the Landing Page's ``<head>``
-   * - ``redirectType``
-     - If unpublished, redirect with 301 or 302
-   * - ``redirectUrl``
-     - If unpublished, the URL to redirect to if ``redirectType`` is set
+The response is a JSON object similar to :ref:`Get Landing Page <get Landing Page response>`.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
 
 .. vale off
 
-**Response**
+Edit batch Landing Pages
+************************
 
 .. vale on
 
-If using ``PUT``, the expected response code is ``200`` if the Landing Page was edited or ``201`` if created.
+Edits multiple Landing Pages in a single request. Like :ref:`Edit Landing Page <edit Landing Page>`, this operation supports ``PUT`` or ``PATCH``.
 
-If ``PATCH``, the expected response code is ``200``.
+.. code-block:: php
+
+   <?php
+
+   $data = [
+       [
+           'id'              => 3,
+           'metaDescription' => 'Register for the spring product webinar on April 15.',
+       ],
+       [
+           'id'      => 4,
+           'noIndex' => true,
+       ],
+   ];
+
+   // Set to true to create new Landing Pages for IDs that aren't found
+   $createIfNotFound = false;
+
+   $pages = $pageApi->editBatch($data, $createIfNotFound);
 
 .. vale off
 
-**Properties**
+HTTP request
+============
 
 .. vale on
 
-Same as `Get Page <#get-page>`_.
+* ``PUT /pages/batch/edit``: updates existing Landing Pages or creates new ones when an ID doesn't exist.
+* ``PATCH /pages/batch/edit``: updates existing Landing Pages. The request fails for each ID that doesn't exist.
+
+**Required permission:** ``page:pages:editown`` or ``page:pages:editother``, depending on who created each Landing Page. When ``PUT`` creates a new Landing Page, the request also requires ``page:pages:create``.
+
+POST parameters
+---------------
+
+Pass an array of Landing Page objects. Each Landing Page object requires an ``id`` and accepts the same parameters as those described in :ref:`Edit Landing Page <edit Landing Page>`, including the ``PUT`` requirements for ``title`` and ``language``.
+
+Response
+========
+
+* Returns ``200 OK`` when the request completes. The ``statusCodes`` array holds the result for each Landing Page, in the order of the request.
+* Each status code is ``200`` for an updated Landing Page, ``201`` for a Landing Page that ``PUT`` created, or ``404`` for an ID that ``PATCH`` didn't find.
+
+The response contains a ``pages`` array of Landing Page objects similar to :ref:`Get Landing Page <get Landing Page response>` and a ``statusCodes`` array. When any Landing Page in the batch fails, the response also contains an ``errors`` object.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
 
 .. vale off
 
-Delete Page
-***********
+Delete Landing Page
+*******************
 
 .. vale on
+
+Deletes a Landing Page. When you delete an available A/B test variant, Mautic restarts the test for the remaining Landing Pages in it.
 
 .. code-block:: php
 
@@ -477,28 +724,81 @@ Delete Page
 
    $page = $pageApi->delete($id);
 
-Delete a Landing Page.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``DELETE /pages/ID/delete``
 
+**Required permission:** ``page:pages:deleteown`` for a Landing Page you created, or ``page:pages:deleteother`` for a Landing Page that another User created.
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully deletes the Landing Page.
+* Returns ``404 Not Found`` when the Landing Page ID doesn't exist.
+
+The response is a JSON object containing the data of the deleted Landing Page, similar to :ref:`Get Landing Page <get Landing Page response>`. The ``id`` in the response is ``null`` because the Landing Page no longer exists.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
+
 .. vale off
 
-**Response**
+Delete batch Landing Pages
+**************************
 
 .. vale on
 
-``Expected Response Code: 200``
+Deletes multiple Landing Pages in a single request.
+
+.. code-block:: php
+
+   <?php
+
+   $ids   = [3, 4];
+   $pages = $pageApi->deleteBatch($ids);
 
 .. vale off
 
-**Properties**
+HTTP request
+============
 
 .. vale on
 
-Same as `Get Page <#get-page>`_.
+``DELETE /pages/batch/delete?ids=3,4``
+
+**Required permission:** ``page:pages:deleteown`` or ``page:pages:deleteother``, depending on who created each Landing Page.
+
+Query parameters
+----------------
+
+.. list-table::
+   :widths: 20 20 60
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``ids``
+     - string
+     - **Required.**
+
+       Comma-separated list of the IDs of the Landing Pages to delete
+
+Response
+========
+
+* Returns ``200 OK`` when the request completes.
+
+The response contains a ``pages`` array with the data of the deleted Landing Pages, similar to :ref:`Get Landing Page <get Landing Page response>`. When the request can't delete a Landing Page, the response also contains an ``errors`` object.
+
+Properties
+----------
+
+Refer to :ref:`Landing Page properties <get Landing Page properties>`.
