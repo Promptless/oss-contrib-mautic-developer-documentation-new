@@ -1,23 +1,27 @@
 Dashboard widget data
 #####################
 
+Use this endpoint to obtain the data behind Mautic's Dashboard widgets, such as charts of Form submissions or tables of the most read Emails.
+
 .. vale off
 
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+Permissions
+***********
 
 .. vale on
 
-Use this endpoint to obtain details on Mautic's dashboard statistical data.
+The Dashboard widget data endpoints don't require a specific permission. ``GET /data`` lists every widget type, whatever permissions the authenticated User's Role grants.
 
-**Using Mautic's API Library**
+For ``GET /data/TYPE``, the Role's permissions for the feature behind the widget control which data the widget returns. Most widgets limit their data when the Role doesn't grant the ``viewother`` permission for that feature, such as ``form:forms:viewother`` for Form widgets. These widgets then return only data about items that the User created or owns. The ``report`` widget returns data only for a Report that the User can view.
 
-You can interact with this API through the :xref:`Mautic API Library` as follows, or use the various http endpoints as described in this document.
+Using the Mautic API library
+****************************
+
+.. vale off
+
+You can interact with this API using the :xref:`Mautic API Library` as below, or the various HTTP endpoints described in this document.
+
+.. vale on
 
 .. code-block:: php
 
@@ -34,35 +38,35 @@ You can interact with this API through the :xref:`Mautic API Library` as follows
 
 .. vale off
 
-Get list of available widget types
-**********************************
+List widget types
+*****************
 
 .. vale on
+
+Retrieves the widget types that you can request data for.
 
 .. code-block:: php
 
    <?php
 
    //...
-   $data = $dataApi->getList();
-
-Returns a list of the available dashboard widget types.
+   $types = $dataApi->getList();
 
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``GET /data``
 
-.. vale off
+.. _list widget types response:
 
-**Response**
+Response
+========
 
-.. vale on
-
-``Expected Response Code: 200``
+* Returns ``200 OK`` when the request successfully retrieves the widget types.
 
 .. code-block:: json
 
@@ -75,8 +79,10 @@ Returns a list of the available dashboard widget types.
            "Contact Widgets": {
                "created.leads.in.time": "Created contacts in time",
                "anonymous.vs.identified.leads": "Anonymous vs identified contacts",
+               "lead.lifetime": "Lifecycle",
                "map.of.leads": "Map",
                "top.lists": "Top segments",
+               "segments.build.time": "Segments build time",
                "top.creators": "Top contact creators",
                "top.owners": "Top contact owners",
                "created.leads": "Created contacts"
@@ -86,7 +92,8 @@ Returns a list of the available dashboard widget types.
                "unique.vs.returning.leads": "Unique vs returning visitors",
                "dwell.times": "Dwell times",
                "popular.pages": "Popular landing pages",
-               "created.pages": "Created Landing pages"
+               "created.pages": "Created Landing pages",
+               "device.granularity": "Device granularity"
            },
            "Point Widgets": {
                "points.in.time": "Points in time"
@@ -105,7 +112,9 @@ Returns a list of the available dashboard widget types.
                "upcoming.emails": "Upcoming emails",
                "most.sent.emails": "Most sent emails",
                "most.read.emails": "Most read emails",
-               "created.emails": "Created emails"
+               "created.emails": "Created emails",
+               "device.granularity.email": "Devices for emails read",
+               "emails.best.hours": "Best email read hours "
            },
            "Asset Widgets": {
                "asset.downloads.in.time": "Downloads in time",
@@ -116,41 +125,120 @@ Returns a list of the available dashboard widget types.
            "Campaign Widgets": {
                "events.in.time": "Events triggered in time",
                "leads.added.in.time": "Leads added in time"
+           },
+           "Report Widgets": {
+               "report": "Report Graph"
+           },
+           "Stage Widgets": {
+               "stages.in.time": "Stages in time"
            }
        }
    }
 
+Properties
+----------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``success``
+     - integer
+     - ``1`` when the request succeeds
+   * - ``types``
+     - object
+     - Widget types grouped by feature. Each key is a translated group name, and each value is an object that maps each widget type to its translated name. Use the widget type, such as ``submissions.in.time``, as ``TYPE`` in :ref:`Get widget data <get widget data>`
+
 .. vale off
 
-Get an individual widget data by type
-*************************************
+.. _get widget data:
+
+Get widget data
+***************
 
 .. vale on
+
+Retrieves the data for a widget type.
 
 .. code-block:: php
 
    <?php
 
    //...
-   $data = $dataApi->get($type, $options);
+   $options = [
+       'dateFrom' => '2026-01-01',
+       'dateTo'   => '2026-05-31',
+       'timeUnit' => 'm',
+   ];
+
+   $data = $dataApi->get('submissions.in.time', $options);
 
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
-``GET /data/{type}?dateFrom={YYYY-mm-dd}&dateTo={YYYY-mm-dd}&timeUnit={m}``
+``GET /data/TYPE?dateFrom=2026-01-01&dateTo=2026-05-31&timeUnit=m``
 
-Returns a response which can be directly visualized by the `chartJS <http://www.chartjs.org/>`_ library.
+Replace ``TYPE`` with a widget type from :ref:`List widget types <list widget types response>`.
 
-.. vale off
+Query parameters
+----------------
 
-**Response**
+.. list-table::
+   :widths: 20 20 60
+   :header-rows: 1
 
-.. vale on
+   * - Name
+     - Type
+     - Description
+   * - ``dateFrom``
+     - string
+     - Start of the date range, in a format that PHP's ``DateTime`` class accepts, such as ``2026-01-01`` or ``2026-01-01 00:00:00``. Defaults to the current date and time
+   * - ``dateTo``
+     - string
+     - End of the date range, in the same format as ``dateFrom``. Defaults to the current date and time
+   * - ``timezone``
+     - string
+     - PHP time zone identifier that Mautic uses to interpret ``dateFrom`` and ``dateTo``, such as ``America/New_York``
+   * - ``timeUnit``
+     - string
+     - Time unit for line chart widgets - ``s`` for seconds, ``i`` for minutes, ``H`` for hours, ``d`` for days, ``W`` for weeks, ``m`` for months, or ``Y`` for years. Defaults to ``Y``
+   * - ``dateFormat``
+     - string
+     - PHP date format for line chart labels, such as ``M Y``. Defaults to a format that matches ``timeUnit``
+   * - ``dataFormat``
+     - string
+     - Set to ``raw`` to return the data without chart formatting. Refer to :ref:`Raw data format <raw data format>`
+   * - ``limit``
+     - integer
+     - Maximum number of rows for table widgets, such as ``top.submitters``. Without it, the widget calculates the number of rows from ``height``
+   * - ``height``
+     - integer
+     - Widget height in pixels. Mautic sets ``chartHeight`` to this value minus 80, and uses it to calculate the default ``limit``. Defaults to ``300``
+   * - ``cacheTimeout``
+     - integer
+     - Number of minutes that Mautic keeps the widget data in its cache
+   * - ``filter``
+     - object
+     - Widget-specific filters, passed as ``filter[KEY]=VALUE``. Refer to :ref:`Widget-specific parameters <widget-specific parameters>`
+   * - ``dataset``
+     - array
+     - Widget-specific datasets, passed as ``dataset[]=VALUE``. Refer to :ref:`Widget-specific parameters <widget-specific parameters>`
 
-``Expected Response Code: 200``
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the widget data.
+* Returns ``400 Bad Request`` when ``timeUnit`` isn't one of the supported time units.
+* Returns ``404 Not Found`` when the widget type doesn't exist or the widget doesn't return any data.
+
+Line chart widgets return the chart labels and datasets in the structure that the Chart.js library uses.
 
 .. code-block:: json
 
@@ -163,47 +251,40 @@ Returns a response which can be directly visualized by the `chartJS <http://www.
            "chartHeight": 220,
            "chartData": {
                "labels": [
-                   "Jan 2016",
-                   "Feb 2016",
-                   "Mar 2016",
-                   "Apr 2016",
-                   "May 2016"
+                   "Jan 2026",
+                   "Feb 2026",
+                   "Mar 2026",
+                   "Apr 2026",
+                   "May 2026"
                ],
-               "datasets": [{
-                   "label": "Submission Count",
-                   "data": [
-                       12,
-                       6,
-                       0,
-                       0,
-                       0
-                   ],
-                   "fillColor": "rgba(78,93,157,0.1)",
-                   "strokeColor": "rgba(78,93,157,0.8)",
-                   "pointColor": "rgba(78,93,157,0.75)",
-                   "pointHighlightStroke": "rgba(78,93,157,1)"
-               }]
+               "datasets": [
+                   {
+                       "label": "Submission Count",
+                       "data": [
+                           12,
+                           6,
+                           0,
+                           0,
+                           0
+                       ],
+                       "backgroundColor": "rgba(78,93,157,0.1)",
+                       "borderColor": "rgba(78,93,157,0.8)",
+                       "pointHoverBackgroundColor": "rgba(78,93,157,1)",
+                       "pointHoverBorderColor": "rgba(78,93,157,1)"
+                   }
+               ]
            }
        }
    }
 
-.. vale off
+.. _raw data format:
 
-**HTTP Request**
+Raw data format
+---------------
 
-.. vale on
+With ``dataFormat=raw``, line chart widgets return an object for each dataset. Each key is a chart label, and each value is the data point for that label. Table widgets that provide raw rows, such as ``top.submitters``, return those rows. Other widgets return the same data as without ``dataFormat``.
 
-``GET /data/{type}?dateFrom={YYYY-mm-dd}&dateTo={YYYY-mm-dd}&timeUnit={m}&dataFormat={raw}``
-
-Returns the raw format which can be more easily processed.
-
-.. vale off
-
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
+``GET /data/submissions.in.time?dateFrom=2026-01-01&dateTo=2026-05-31&timeUnit=m&dataFormat=raw``
 
 .. code-block:: json
 
@@ -213,119 +294,107 @@ Returns the raw format which can be more easily processed.
        "execution_time": 0.039958000183105,
        "data": {
            "Submission Count": {
-               "Jan 2016": 12,
-               "Feb 2016": 6,
-               "Mar 2016": 0,
-               "Apr 2016": 0,
-               "May 2016": 0
+               "Jan 2026": 12,
+               "Feb 2026": 6,
+               "Mar 2026": 0,
+               "Apr 2026": 0,
+               "May 2026": 0
            }
        }
    }
 
-.. vale off
-
-'Emails in time' widget
-***********************
-
-.. vale on
-
-**Filter parameters**
-
-* ``filter[companyId]`` (int) -- Filter only Emails from Contacts assigned to the provided Company.
-* ``filter[campaignId]`` (int) -- Filter only Emails from Contacts that were sent as part of the provided Campaign.
-* ``filter[segmentId]`` (int) -- Filter only Emails from Contacts assigned to the provided Segment.
-
-**Dataset parameter**
-
-* ``dataset`` (array) -- Provide more datasets in the response based on the request. Available values:
-
-  * sent
-  * opened
-  * unsubscribed
-  * clicked
-  * bounced
-  * failed
-
-.. vale off
-
-**HTTP Request**
-
-.. vale on
-
-``GET /api/data/emails.in.time?dateFrom={YYYY-mm-dd}&dateTo={YYYY-mm-dd}&timeUnit={m}&filter[campaignId]={int}&filter[companyId]={int}&filter[segmentId]={int}&withCounts&dataset[]=sent&dataset[]=opened&dataset[]=unsubscribed&dataset[]=clicked``
-
-.. vale off
-
-'Sent email to contacts' widget
-*******************************
-
-.. vale on
-
-**Filter parameters**
-
-* ``filter[companyId]`` (int) -- Filter only Emails from Contacts assigned to the provided Company.
-* ``filter[campaignId]`` (int) -- Filter only Emails from Contacts that were sent as part of the provided Campaign.
-* ``filter[segmentId]`` (int) -- Filter only Emails from Contacts assigned to the provided Segment.
-
-.. vale off
-
-**HTTP Request**
-
-.. vale on
-
-``GET /api/data/sent.email.to.contacts?dateFrom={YYYY-mm-dd}&dateTo={YYYY-mm-dd}&timeUnit={m}&filter[campaignId]={int}&filter[companyId]={int}&filter[segmentId]={int}&limit=10&offset=0``
-
-.. vale off
-
-'Most hit email redirects' widget
-*********************************
-
-.. vale on
-
-**Filter parameters**
-
-* ``filter[companyId]`` (int) -- Filter only Emails from Contacts assigned to the provided Company.
-* ``filter[campaignId]`` (int) -- Filter only Emails from Contacts that were sent as part of the provided Campaign.
-* ``filter[segmentId]`` (int) -- Filter only Emails from Contacts assigned to the provided Segment.
-
-.. vale off
-
-**HTTP Request**
-
-.. vale on
-
-``GET /api/data/most.hit.email.redirects?dateFrom={YYYY-mm-dd}&dateTo={YYYY-mm-dd}&timeUnit={m}&filter[campaignId]={int}&filter[companyId]={int}&filter[segmentId]={int}&limit=10&offset=0``
-
-**Available data URL query parameters**
+Properties
+----------
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
      - Type
-     - Example
      - Description
-   * - ``timezone``
-     - string
-     - ``America/New_York``
-     - PHP timezone
-   * - ``dateFrom``
-     - string
-     - ``2016-28-03``
-     - Date from in the YYYY-mm-dd HH:ii:ss format
-   * - ``dateTo``
-     - string
-     - ``2016-28-04``
-     - Date to in the YYYY-mm-dd HH:ii:ss format
-   * - ``timeUnit``
-     - string
-     - ``m``
-     - Date and time unit. Available options are ``Y``, ``m``, ``W``, ``d``, and ``H``.
-   * - ``limit``
-     - int
-     - ``10``
-     - Limit of the table widget items
-   * - ``filter``
-     - array
-     - ``[lead_id => 23]``
-     - Filters which should be applied to the SQL query
+   * - ``success``
+     - integer
+     - ``1`` when the request succeeds
+   * - ``cached``
+     - boolean
+     - ``true`` when Mautic returns the widget data from its cache
+   * - ``execution_time``
+     - float
+     - Number of seconds that Mautic took to generate the response
+   * - ``data``
+     - object
+     - Widget data. The structure depends on the widget type and ``dataFormat``. Line and pie chart widgets return ``chartType``, ``chartHeight``, and ``chartData``. Table widgets return ``headItems``, which holds the column headings as translation keys, and ``bodyItems``, which holds the rows
+
+.. vale off
+
+.. _widget-specific parameters:
+
+Widget-specific parameters
+**************************
+
+.. vale on
+
+Some widgets accept filters and datasets in addition to the :ref:`query parameters <get widget data>` that every widget accepts.
+
+Email widget filters
+====================
+
+The ``emails.in.time``, ``sent.email.to.contacts``, and ``most.hit.email.redirects`` widgets accept these filters:
+
+.. list-table::
+   :widths: 20 20 60
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``filter[companyId]``
+     - integer
+     - Includes only Emails sent to Contacts in this Company
+   * - ``filter[campaignId]``
+     - integer
+     - Includes only Emails that this Campaign sent
+   * - ``filter[segmentId]``
+     - integer
+     - Includes only Emails sent to Contacts in this Segment
+
+``GET /data/sent.email.to.contacts?dateFrom=2026-01-01&dateTo=2026-05-31&filter[campaignId]=3&filter[segmentId]=5&limit=10``
+
+Emails in time datasets
+=======================
+
+The ``emails.in.time`` widget returns one dataset for each type of Email statistic that you request. Select the datasets with ``filter[flag]``, ``dataset[]``, or both. The response includes each dataset that either parameter selects. Without ``filter[flag]``, the response always includes the ``sent`` dataset.
+
+The ``dataset[]`` parameter accepts these values:
+
+* ``sent``
+* ``opened``
+* ``failed``
+* ``clicked``
+* ``unsubscribed``
+* ``bounced``
+
+The ``filter[flag]`` parameter accepts a single value that selects one or more datasets:
+
+.. list-table::
+   :widths: 40 60
+   :header-rows: 1
+
+   * - Value
+     - Datasets
+   * - ``all``
+     - ``sent``, ``opened``, ``failed``, ``clicked``, ``unsubscribed``, and ``bounced``
+   * - ``sent_and_opened_and_failed``
+     - ``sent``, ``opened``, and ``failed``
+   * - ``sent_and_opened``
+     - ``sent`` and ``opened``
+   * - ``opened``, ``failed``, ``clicked``, ``unsubscribed``, or ``bounced``
+     - The dataset with the same name
+
+``GET /data/emails.in.time?dateFrom=2026-01-01&dateTo=2026-05-31&timeUnit=m&filter[companyId]=2&dataset[]=opened&dataset[]=clicked``
+
+Report widget
+=============
+
+The ``report`` widget requires ``filter[graph]``. Set it to the ID of the Report and the name of a graph that the Report includes, separated by a colon, such as ``filter[graph]=REPORT_ID:GRAPH_NAME``.
