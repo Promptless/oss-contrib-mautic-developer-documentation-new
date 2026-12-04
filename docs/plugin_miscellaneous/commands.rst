@@ -1,19 +1,7 @@
 Commands
 ########
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
-Add new command-line commands to your Plugin using `Symfony's console component <https://symfony.com/doc/current/console.html>`_. Place command classes in your bundle's ``Command`` directory; Mautic registers them as console commands automatically.
+Add new command-line commands to your Plugin using the `Symfony Console <https://symfony.com/doc/current/console.html>`_. Place command classes in your bundle's ``Command`` directory. Mautic registers them as console commands automatically.
 
 Moderated commands
 ******************
