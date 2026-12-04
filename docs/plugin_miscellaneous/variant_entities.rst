@@ -1,18 +1,6 @@
 Implementing variant - A/B test - support to entities
 #####################################################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
 Mautic provides helper interfaces and traits to add variant support to an entity. This is particularly useful for A/B testing.
 
 ``Mautic\CoreBundle\Entity\VariantEntityInterface``
@@ -44,10 +32,14 @@ The following example shows the save sequence in a model:
 
     $this->postVariantSaveEntity($entity, $resetVariants, $entity->getRelatedEntityIds(), $variantStartDate);
 
+.. vale off
+
 Variant entity form
 *******************
 
-Add a ``variantParent`` field to the entity's form type, using an ``IdToEntityModelTransformer`` to convert the parent ID to an entity. In this example the field is hidden and its value is set in the controller when an 'Add A/B Test' button is selected; your Plugin may need a select list instead:
+.. vale on
+
+Add a ``variantParent`` field to the entity's ``AbstractType`` subclass, using an ``IdToEntityModelTransformer`` to convert the parent ID to an entity. In this example, the field stays hidden, and the controller sets its value when the User selects an **Add A/B Test** button. Your Plugin may need a select list instead:
 
 .. code-block:: php
 
