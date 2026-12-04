@@ -1,19 +1,7 @@
 Forms
 #####
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
-Mautic builds on Symfony's Form component and its Form Type classes. For a general overview, refer to :xref:`Symfony form classes`.
+Mautic builds on the Symfony Form library and its Form Type classes. For a general overview, refer to :xref:`Symfony form classes`.
 
 .. note::
 
@@ -63,7 +51,7 @@ Manipulating Forms
 
 .. vale on
 
-When a Form needs to change based on submitted data - for example, changing defined fields, adjusting constraints, or changing select choices - use a Form event listener. See Symfony's documentation on this: :xref:`Symfony dynamic form modification`.
+Use a Form event listener when a Form needs to change based on submitted data. For example, the listener can change defined fields, adjust constraints, or change select choices. See Symfony's documentation on this: :xref:`Symfony dynamic form modification`.
 
 Validating data
 ***************
