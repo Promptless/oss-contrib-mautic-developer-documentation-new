@@ -1,19 +1,7 @@
 Model factory
 #############
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
-Use ``Mautic\CoreBundle\Factory\ModelFactory`` when the model a service needs isn't known until runtime. This is useful when the channel and channel ID are stored in the database and the executing code has to look up information about the channel entity. Inject the factory into your service:
+Use ``Mautic\CoreBundle\Factory\ModelFactory`` when the model a service needs isn't known until runtime. For example, the database stores a Channel name and Channel ID, and the executing code has to look up information about that Channel's entity. Inject the factory into your service:
 
 .. code-block:: php
 
