@@ -1,23 +1,42 @@
 Roles
 #####
 
+Use this endpoint to manipulate and obtain details on Mautic's Roles.
+
 .. vale off
 
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+Permissions
+***********
 
 .. vale on
 
-Use this endpoint to obtain details on Mautic's Roles (administrators).
+The Roles API uses the ``user:roles`` permission set. Each endpoint requires the permission listed in its section.
 
-**Using Mautic's API Library**
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
 
-You can interact with this API through the :xref:`Mautic API Library` as follows, or use the various http endpoints as described in this document.
+   * - Permission
+     - Description
+   * - ``user:roles:view``
+     - View Roles
+   * - ``user:roles:create``
+     - Create new Roles
+   * - ``user:roles:edit``
+     - Edit Roles
+   * - ``user:roles:delete``
+     - Delete Roles
+   * - ``user:roles:full``
+     - Full access to all Role operations
+
+Using the Mautic API library
+****************************
+
+.. vale off
+
+You can interact with this API using the :xref:`Mautic API Library` as below, or the various HTTP endpoints described in this document.
+
+.. vale on
 
 .. code-block:: php
 
@@ -39,6 +58,8 @@ Get Role
 
 .. vale on
 
+Retrieves an individual Role.
+
 .. code-block:: php
 
    <?php
@@ -46,98 +67,111 @@ Get Role
    //...
    $role = $roleApi->get($id);
 
-.. code-block:: json
-
-   {
-     "role":{
-       "isPublished":true,
-       "dateAdded":"2016-11-09T15:24:32+00:00",
-       "createdBy":1,
-       "createdByUser":"John Doe",
-       "dateModified":null,
-       "modifiedBy":null,
-       "modifiedByUser":null,
-       "id":13,
-       "name":"API test role",
-       "description":"created via AIP",
-       "isAdmin":false,
-       "rawPermissions":{
-         "email:emails":[
-           "viewown",
-           "viewother"
-         ]
-       }
-     }
-   }
-
-Get an individual Role by ID.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``GET /roles/ID``
 
+**Required permission:** ``user:roles:view``
+
+.. _get Role response:
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the Role.
+
+.. code-block:: json
+
+   {
+       "role": {
+           "isPublished": true,
+           "dateAdded": "2026-11-18T09:12:45+00:00",
+           "dateModified": "2026-11-18T09:12:45+00:00",
+           "createdBy": 1,
+           "createdByUser": "Admin Mautic",
+           "modifiedBy": 1,
+           "modifiedByUser": "Admin Mautic",
+           "id": 3,
+           "name": "Sales team",
+           "description": "Access to Emails",
+           "isAdmin": false,
+           "rawPermissions": {
+               "email:emails": [
+                   "viewown",
+                   "viewother"
+               ]
+           }
+       }
+   }
+
+.. _get Role properties:
+
+Role properties
+---------------
+
+The ``dateAdded``, ``dateModified``, ``createdBy``, ``createdByUser``, ``modifiedBy``, and ``modifiedByUser`` properties are ``null`` for the Administrator Role that Mautic creates during installation.
+
 .. vale off
 
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
-
-See JSON code example.
-
-**Role properties**
-
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
      - Type
      - Description
-   * - ``id``
-     - int
-     - ID of the Role
+   * - ``isPublished``
+     - boolean
+     - **Read-only.** Role publication status. The API returns this property, but you can't set it in a request
    * - ``dateAdded``
-     - datetime
-     - Date/time the Role was created
-   * - ``createdBy``
-     - int
-     - ID of the User that created the Role
-   * - ``createdByRole``
-     - string
-     - Name of the User that created the Role
+     - datetime/null
+     - Role record creation date and time
    * - ``dateModified``
      - datetime/null
-     - Date/time the Role was last modified
+     - Role record last modification date and time
+   * - ``createdBy``
+     - integer/null
+     - ID of the User who created the Role
+   * - ``createdByUser``
+     - string/null
+     - Name of the User who created the Role
    * - ``modifiedBy``
-     - int
-     - ID of the User that last modified the Role
-   * - ``modifiedByRole``
-     - string
-     - Name of the User that last modified the Role
+     - integer/null
+     - ID of the User who last modified the Role
+   * - ``modifiedByUser``
+     - string/null
+     - Name of the User who last modified the Role
+   * - ``id``
+     - integer
+     - ID of the Role
    * - ``name``
      - string
      - Name of the Role
    * - ``description``
-     - string
-     - Description of the Role
+     - string/null
+     - Description of the Role. ``null`` when the Role has no description
    * - ``isAdmin``
      - boolean
-     - Whether the Role has full access or only some
+     - Admin status - ``true`` if the Role has full system access
    * - ``rawPermissions``
-     - array
-     - Role permissions keyed by bundle:permission
+     - object/array/null
+     - Permissions saved for the Role. Each key is a permission set, such as ``email:emails``, and each value is a list of permission levels for that set, such as ``viewown``. The value is an empty array ``[]`` when the Role has an empty permission list, and ``null`` when no request has set permissions
+
+.. vale on
 
 .. vale off
 
-List Contact Roles
-******************
+List Roles
+**********
 
 .. vale on
+
+Retrieves a list of Roles.
 
 .. code-block:: php
 
@@ -148,88 +182,113 @@ List Contact Roles
 
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``GET /roles``
 
-.. vale off
+**Required permission:** ``user:roles:view``
 
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
-
-.. code-block:: json
-
-   {
-     "total":9,
-     "roles":[
-       {
-         "isPublished":true,
-         "dateAdded":"2016-08-01T11:51:32+00:00",
-         "createdBy":1,
-         "createdByUser":"John Doe",
-         "dateModified":null,
-         "modifiedBy":null,
-         "modifiedByUser":null,
-         "id":2,
-         "name":"view email",
-         "description":null,
-         "isAdmin":false,
-         "rawPermissions":{
-           "email:emails":[
-             "viewown",
-             "viewother"
-           ]
-         }
-       }
-     ]
-   }
-
-**Role properties**
+Query parameters
+----------------
 
 .. list-table::
+   :widths: 20 20 60
    :header-rows: 1
 
    * - Name
      - Type
      - Description
-   * - ``id``
-     - int
-     - ID of the Role
-   * - ``dateAdded``
-     - datetime
-     - Date/time the Role was created
-   * - ``createdBy``
-     - int
-     - ID of the User that created the Role
-   * - ``createdByRole``
+   * - ``search``
      - string
-     - Name of the User that created the Role
-   * - ``dateModified``
-     - datetime/null
-     - Date/time the Role was last modified
-   * - ``modifiedBy``
-     - int
-     - ID of the User that last modified the Role
-   * - ``modifiedByRole``
+     - String or search command to filter Roles, such as ``name:Sales`` or ``is:admin``
+   * - ``start``
+     - integer
+     - Starting row for the returned Roles - defaults to 0
+   * - ``limit``
+     - integer
+     - Maximum number of Roles to return - defaults to the list limit set in Mautic's Configuration
+   * - ``orderBy``
      - string
-     - Name of the User that last modified the Role
-   * - ``name``
+     - Column to sort by. Any column in the response is valid.
+
+       **Note**: convert ``camelCase`` properties to ``snake_case``. For example, ``dateAdded`` becomes ``date_added``, ``isAdmin`` becomes ``is_admin``, and so on
+   * - ``orderByDir``
      - string
-     - Name of the Role
-   * - ``description``
-     - string
-     - Description of the Role
-   * - ``isAdmin``
+     - Order direction - ``asc`` or ``desc``
+   * - ``published``
      - boolean
-     - Whether the Role has full access or only some
-   * - ``rawPermissions``
+     - Returns only Roles whose ``isPublished`` value is ``true``
+   * - ``minimal``
+     - boolean
+     - Requests the minimal list format. Roles return the same properties with or without this parameter
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the Roles list.
+
+.. code-block:: json
+
+   {
+       "total": 2,
+       "roles": [
+           {
+               "isPublished": true,
+               "dateAdded": null,
+               "dateModified": null,
+               "createdBy": null,
+               "createdByUser": null,
+               "modifiedBy": null,
+               "modifiedByUser": null,
+               "id": 1,
+               "name": "Administrator",
+               "description": "Full system access",
+               "isAdmin": true,
+               "rawPermissions": null
+           },
+           {
+               "isPublished": true,
+               "dateAdded": "2026-11-18T09:12:45+00:00",
+               "dateModified": "2026-11-18T09:12:45+00:00",
+               "createdBy": 1,
+               "createdByUser": "Admin Mautic",
+               "modifiedBy": 1,
+               "modifiedByUser": "Admin Mautic",
+               "id": 3,
+               "name": "Sales team",
+               "description": "Access to Emails",
+               "isAdmin": false,
+               "rawPermissions": {
+                   "email:emails": [
+                       "viewown",
+                       "viewother"
+                   ]
+               }
+           }
+       ]
+   }
+
+Properties
+----------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``total``
+     - integer
+     - Total count of Roles
+   * - ``roles``
      - array
-     - Role permissions keyed by bundle:permission
+     - List of Roles
+
+For the other properties, refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
 
@@ -238,41 +297,44 @@ Create Role
 
 .. vale on
 
+Creates a new Role.
+
 .. code-block:: php
 
    <?php
 
-   $data = array(
-       'name' => 'API test role',
-       'description' => 'created via AIP',
-       'rawPermissions' => array (
-           'email:emails' =>
-           array (
+   $data = [
+       'name'           => 'Sales team',              // Required
+       'description'    => 'Access to Emails',
+       'isAdmin'        => false,
+       'rawPermissions' => [
+           'email:emails' => [
                'viewown',
                'viewother',
-           ),
-       )
-   );
+           ],
+       ],
+   ];
 
    $role = $roleApi->create($data);
 
-Create a new Role.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``POST /roles/new``
 
-.. vale off
+**Required permission:** ``user:roles:create``
 
-**Post Parameters**
+.. _create Role POST parameters:
 
-.. vale on
+POST parameters
+---------------
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
@@ -280,123 +342,236 @@ Create a new Role.
      - Description
    * - ``name``
      - string
-     - Name of the Role
+     - **Required.**
+
+       Name of the Role
    * - ``description``
      - string
      - Description of the Role
    * - ``isAdmin``
      - boolean
-     - Whether the Role has full access or only some
+     - Admin status - set to ``true`` to give the Role full system access. Defaults to ``false``
    * - ``rawPermissions``
-     - array
-     - Role permissions keyed by bundle:permission
+     - object
+     - Permissions to grant to the Role. Each key is a permission set, such as ``email:emails``, and each value is a list of permission levels, such as ``["viewown", "viewother"]``
+
+.. note::
+
+   When ``isAdmin`` is ``true``, the Role has full system access. Mautic saves and returns ``rawPermissions``, but doesn't grant those permissions.
+
+Response
+========
+
+* Returns ``201 Created`` when the request successfully creates a Role.
+
+The response is a JSON object similar to :ref:`Get Role <get Role response>`.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
 
-**Response**
+Create batch Roles
+******************
 
 .. vale on
 
-``Expected Response Code: 201``
+Creates multiple Roles in a single request.
+
+.. code-block:: php
+
+   <?php
+
+   $data = [
+       [
+           'name'        => 'Sales team',
+           'description' => 'Access to Emails',
+       ],
+       [
+           'name'        => 'Support team',
+           'description' => 'Access to Contacts',
+       ],
+   ];
+
+   $roles = $roleApi->createBatch($data);
 
 .. vale off
 
-**Properties**
+HTTP request
+============
 
 .. vale on
 
-Same as `Get Role <#get-role>`_.
+``POST /roles/batch/new``
+
+**Required permission:** ``user:roles:create``
+
+POST parameters
+---------------
+
+Pass an array of Role objects. Each Role object accepts the same parameters as those described in :ref:`Create Role <create Role POST parameters>`.
+
+Response
+========
+
+* Returns ``201 Created`` when the request completes. The ``statusCodes`` array holds the result for each Role, in the order of the request.
+* Each status code is ``201`` for a created Role, or the error code for a Role that the request couldn't create.
+
+The response contains a ``roles`` array of Role objects similar to :ref:`Get Role <get Role response>`, a ``statusCodes`` array, and an ``errors`` object when any Role in the batch fails.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
+
+.. _edit Role:
 
 Edit Role
 *********
 
 .. vale on
 
+Edits a Role.
+
+This operation supports ``PUT`` or ``PATCH`` depending on the desired behavior:
+
+* ``PUT``: **full replacement**. The request creates a new Role if the ID is missing. The new Role gets the next available ID, not the ID in the URL. If the ID exists, the request clears all existing data and replaces it with the provided values. Fields you leave out of the request reset - for example, ``description`` becomes ``null``.
+* ``PATCH``: **partial update**. The request only updates field values based on the request data. The request fails when the Role ID doesn't exist.
+
 .. code-block:: php
 
    <?php
 
-   $id   = 1;
-   $data = array(
-       'name' => 'API test role',
-       'description' => 'created via AIP',
-       'rawPermissions' => array (
-           'email:emails' =>
-           array (
-               'editown',
-               'editother',
-           ),
-       )
-   );
+   $id   = 3;
+   $data = [
+       'name'           => 'Sales team',
+       'description'    => 'Access to Emails and Assets',
+       'isAdmin'        => false,
+       'rawPermissions' => [
+           'email:emails' => [
+               'viewown',
+               'viewother',
+           ],
+           'asset:assets' => [
+               'viewown',
+               'viewother',
+           ],
+       ],
+   ];
 
-   // Create new a role of ID 1 is not found?
+   // Create a new Role if ID 3 isn't found
    $createIfNotFound = true;
 
    $role = $roleApi->edit($id, $data, $createIfNotFound);
 
-Edit a new Role. Note that this supports PUT or PATCH depending on the desired behavior.
-
-**PUT** creates a Role if the given ID doesn't exist and clears all the Role information, adds the information from the request.
-**PATCH** fails if the Role with the given ID doesn't exist and updates the Role field values with the values from the request.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
-To edit a Role and return a 404 if the Role isn't found:
+* ``PUT /roles/ID/edit``: updates an existing Role or creates a new one when the ID doesn't exist.
+* ``PATCH /roles/ID/edit``: updates an existing Role. The request fails when the ID doesn't exist.
 
-``PATCH /roles/ID/edit``
+**Required permission:** ``user:roles:edit``. When ``PUT`` creates a new Role, the request also requires ``user:roles:create``.
 
-To edit a Role and create a new one if the Role isn't found:
+POST parameters
+---------------
 
-``PUT /roles/ID/edit``
+Accepts the same parameters as those described in :ref:`Create Role <create Role POST parameters>`. All parameters are optional for ``PATCH``. A ``PUT`` request that updates an existing Role must include ``isAdmin``, otherwise it fails with ``500 Internal Server Error``.
 
-.. vale off
+.. warning::
 
-**Post Parameters**
+   Include ``rawPermissions`` in every edit request. Each edit removes the Role's current permissions and grants only the permissions in the request. When the request leaves out ``rawPermissions``, the Role loses its permissions, but the response still shows the previous ``rawPermissions`` value.
 
-.. vale on
+.. note::
 
-.. list-table::
-   :header-rows: 1
+   When ``isAdmin`` is ``true``, the Role has full system access. Mautic saves and returns ``rawPermissions``, but doesn't grant those permissions.
 
-   * - Name
-     - Type
-     - Description
-   * - ``name``
-     - string
-     - Name of the Role
-   * - ``description``
-     - string
-     - Description of the Role
-   * - ``isAdmin``
-     - boolean
-     - Whether the Role has full access or only some
-   * - ``rawPermissions``
-     - array
-     - Role permissions keyed by bundle:permission
+Response
+========
+
+* ``PUT``: returns ``200 OK`` when the request successfully updates the Role or ``201 Created`` when the request creates a Role.
+* ``PATCH``: returns ``200 OK`` when the request successfully updates the Role or ``404 Not Found`` error when the Role ID doesn't exist.
+
+The response is a JSON object similar to :ref:`Get Role <get Role response>`.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
 
-**Response**
+Edit batch Roles
+****************
 
 .. vale on
 
-If using ``PUT``, the expected response code is ``200`` if the Role was edited or ``201`` if created.
+Edits multiple Roles in a single request. Like :ref:`Edit Role <edit Role>`, this operation supports ``PUT`` or ``PATCH``.
 
-If ``PATCH``, the expected response code is ``200``.
+.. code-block:: php
+
+   <?php
+
+   $data = [
+       [
+           'id'             => 3,
+           'description'    => 'Access to Emails and Assets',
+           'rawPermissions' => [
+               'email:emails' => ['viewown', 'viewother'],
+               'asset:assets' => ['viewown', 'viewother'],
+           ],
+       ],
+       [
+           'id'             => 4,
+           'description'    => 'Access to Contacts and Segments',
+           'rawPermissions' => [
+               'lead:leads' => ['viewown', 'viewother'],
+               'lead:lists' => ['viewown', 'viewother'],
+           ],
+       ],
+   ];
+
+   // Set to true to create new Roles for IDs that aren't found
+   $createIfNotFound = false;
+
+   $roles = $roleApi->editBatch($data, $createIfNotFound);
 
 .. vale off
 
-**Properties**
+HTTP request
+============
 
 .. vale on
 
-Same as `Get Role <#get-role>`_.
+* ``PUT /roles/batch/edit``: updates existing Roles or creates new ones when an ID doesn't exist.
+* ``PATCH /roles/batch/edit``: updates existing Roles. The request fails for each ID that doesn't exist.
+
+**Required permission:** ``user:roles:edit``. When ``PUT`` creates a new Role, the request also requires ``user:roles:create``.
+
+POST parameters
+---------------
+
+Pass an array of Role objects. Each Role object requires an ``id`` and accepts the same parameters as those described in :ref:`Edit Role <edit Role>`, including the requirements for ``isAdmin`` and ``rawPermissions``.
+
+Response
+========
+
+* Returns ``200 OK`` when the request completes. The ``statusCodes`` array holds the result for each Role, in the order of the request.
+* Each status code is ``200`` for an updated Role, ``201`` for a Role that ``PUT`` created, or ``404`` for an ID that ``PATCH`` didn't find.
+
+The response contains a ``roles`` array of Role objects similar to :ref:`Get Role <get Role response>`, a ``statusCodes`` array, and an ``errors`` object when any Role in the batch fails.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
 
 .. vale off
 
@@ -405,34 +580,90 @@ Delete Role
 
 .. vale on
 
+Deletes a Role. You can't delete a Role that's assigned to one or more Users. Assign those Users to another Role first.
+
 .. code-block:: php
 
    <?php
 
    $role = $roleApi->delete($id);
 
-Delete a Role.
-
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``DELETE /roles/ID/delete``
 
+**Required permission:** ``user:roles:delete``
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully deletes the Role.
+* Returns ``428 Precondition Required`` when Users are still assigned to the Role. Mautic doesn't delete the Role.
+
+The response is a JSON object containing the data of the deleted Role, similar to :ref:`Get Role <get Role response>`. The ``id`` in the response is ``null`` because the Role no longer exists.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
+
 .. vale off
 
-**Response**
+Delete batch Roles
+******************
 
 .. vale on
 
-``Expected Response Code: 200``
+Deletes multiple Roles in a single request.
+
+.. code-block:: php
+
+   <?php
+
+   $ids   = [3, 4];
+   $roles = $roleApi->deleteBatch($ids);
 
 .. vale off
 
-**Properties**
+HTTP request
+============
 
 .. vale on
 
-Same as `Get Role <#get-role>`_.
+``DELETE /roles/batch/delete?ids=3,4``
+
+**Required permission:** ``user:roles:delete``
+
+Query parameters
+----------------
+
+.. list-table::
+   :widths: 20 20 60
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``ids``
+     - string
+     - **Required.**
+
+       Comma-separated list of the IDs of the Roles to delete
+
+Response
+========
+
+* Returns ``200 OK`` when the request completes.
+* Returns ``428 Precondition Required`` when a Role in the list still has Users assigned. The request stops at that Role. Mautic deletes the Roles listed before it and keeps that Role and the Roles after it.
+
+When the request completes, the response contains a ``roles`` array with the data of the deleted Roles, similar to :ref:`Get Role <get Role response>`. When an ID doesn't match a Role, the response also contains an ``errors`` object for that ID.
+
+Properties
+----------
+
+Refer to :ref:`Role properties <get Role properties>`.
