@@ -1,19 +1,7 @@
 Database or entity manager
 ##########################
 
-.. vale off
-
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
-
-.. vale on
-
-Doctrine provides both an ORM and a DBAL layer. Use the entity manager to work with a bundle's repositories and entities. Inject ``Doctrine\ORM\EntityManagerInterface`` into your service:
+Doctrine provides both an object-relational mapper and a database abstraction layer. Use the entity manager to work with a bundle's repositories and entities. Inject ``Doctrine\ORM\EntityManagerInterface`` into your service:
 
 .. code-block:: php
 
