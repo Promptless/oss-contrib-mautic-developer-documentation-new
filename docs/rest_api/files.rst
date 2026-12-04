@@ -1,27 +1,48 @@
 Files
 #####
 
+Use this endpoint to list, upload, and delete files in Mautic's images directory and Asset upload directory.
+
+.. _files directories:
+
+Directories
+***********
+
+Each endpoint works on one directory, which you set with ``DIR`` in the URL:
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+
+   * - ``DIR``
+     - Directory
+   * - ``images``
+     - The images directory, set in the System Settings of Mautic's Configuration. Defaults to ``media/images``
+   * - ``media``
+     - The Asset upload directory, set in the Asset Settings of Mautic's Configuration. Defaults to ``media/files``
+
+Any other ``DIR`` value returns ``406 Not Acceptable``. Uploading a file to ``media`` doesn't create an Asset.
+
+To work with a subdirectory, use one of these options:
+
+* Add the ``subdir`` parameter, such as ``GET /files/images?subdir=logos``. The ``subdir`` value accepts letters, numbers, and ``/`` for nested subdirectories, such as ``logos/2026``. Mautic removes any other character.
+* Append the subdirectory to ``DIR``, with a dot in place of each ``/``, such as ``GET /files/images.logos``. The Mautic API library uses this option.
+
+Use only one option in a request. When a request includes ``subdir``, Mautic reads the whole ``DIR`` value as the directory name, so ``images.logos`` returns ``406 Not Acceptable``.
+
+Permissions
+***********
+
+The Files endpoints don't require a Role permission. Any request that authenticates with the API can list, upload, and delete files in both directories.
+
+Using the Mautic API library
+****************************
+
 .. vale off
 
-.. note::
-
-  The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-  If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-  Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+You can interact with this API using the :xref:`Mautic API Library` as below, or the various HTTP endpoints described in this document.
 
 .. vale on
-
-Use this endpoint to work with files of images and Assets.
-
-.. note::
-
-   Assets doesn't have nor support subdirectories.
-
-**Using Mautic's API Library**
-
-You can interact with this API through the :xref:`Mautic API Library` as follows, or use the various http endpoints as described in this document.
 
 .. code-block:: php
 
@@ -36,183 +57,282 @@ You can interact with this API through the :xref:`Mautic API Library` as follows
    $api      = new MauticApi();
    $filesApi = $api->newApi("files", $auth, $apiUrl);
 
+The ``files`` context starts in the ``images`` directory. To work with another directory or a subdirectory, call ``setFolder()`` before the request. The folder applies to every later request on the same object. Always pass a folder, because the default value of ``setFolder()``, ``assets``, isn't a directory that the endpoints accept.
+
 .. vale off
 
-Get List of files
-*****************
+List files
+**********
 
 .. vale on
+
+Retrieves the names of the files and subdirectories in a directory.
 
 .. code-block:: php
 
    <?php
 
-   // Get list of root media/images directory:
+   // Root of the images directory
+   $filesApi->setFolder('images');
    $files = $filesApi->getList();
 
-   // Get list of some sub-directory (flags in this case) of media/images:
-   $filesApi->setFolder('images/flags');
+   // logos subdirectory of the images directory
+   $filesApi->setFolder('images/logos');
    $files = $filesApi->getList();
 
-   // Get list of root media/files directory where the asset files are stored:
-   $files = $filesApi->setFolder('assets');
+   // Root of the Asset upload directory
+   $filesApi->setFolder('media');
    $files = $filesApi->getList();
+
+.. vale off
+
+HTTP request
+============
+
+.. vale on
+
+* ``GET /files/images``: lists the root of the images directory.
+* ``GET /files/images?subdir=logos``: lists the ``logos`` subdirectory of the images directory.
+* ``GET /files/media``: lists the root of the Asset upload directory.
+
+This request doesn't require a Role permission.
+
+Query parameters
+----------------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``subdir``
+     - string
+     - Path of the subdirectory to list, relative to ``DIR``. Refer to :ref:`Directories <files directories>`
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully retrieves the list.
+* Returns ``406 Not Acceptable`` when ``DIR`` isn't ``images`` or ``media``, when the subdirectory doesn't exist, or when Mautic can't write to the directory.
+* Returns ``500 Internal Server Error`` when Mautic can't read the directory.
 
 .. code-block:: json
 
    {
-     "files":{
-       "3":"0b0f20185251d1c0cd5ff17950213fc9.png",
-       "4":"0f530efdf837d3005bd2ab81cc30e878.jpeg",
-       "5":"162a694f4101cb06c27c0a0699bd87c4.png",
-       "6":"16ada2e2ecfa3f1d8cbb5d633f0bd8c6.png"
-     }
+       "files": {
+           "3": "0b0f20185251d1c0cd5ff17950213fc9.png",
+           "4": "0f530efdf837d3005bd2ab81cc30e878.jpeg",
+           "5": "162a694f4101cb06c27c0a0699bd87c4.png",
+           "6": "logos"
+       }
    }
 
-Get a list of files.
-
-.. vale off
-
-**HTTP Request**
-
-.. vale on
-
-``GET /files/images`` to get root images directory
-
-``GET /files/images?subdir=flags`` to get images/flags directory
-
-``GET /files/assets`` to get root assets directory
-
-.. vale off
-
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
-
-See JSON code example.
-
-**Response Properties**
+Properties
+----------
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
      - Type
      - Description
    * - ``files``
-     - array
-     - List of requested files and directories
+     - object
+     - Names of the files and subdirectories in the directory, sorted by name. Mautic leaves out hidden files, whose names start with a dot
+
+Each key in ``files`` is the item's position in the directory listing. The keys don't start at ``0`` and can skip numbers, because Mautic removes hidden files from the listing.
 
 .. vale off
 
-Create File
+Create file
 ***********
 
 .. vale on
 
+Uploads a file to a directory. Send the file in a ``multipart/form-data`` request, the way a browser sends a file upload field.
+
 .. code-block:: php
 
    <?php
-   $data = array(
-       'file' => dirname(__DIR__).'/'.'mauticlogo.png' // Must be a path to an existing file
-   );
 
-   // Create a file in root media/images directory:
+   $data = [
+       'file' => __DIR__.'/mautic-logo.png', // Required. Path to an existing local file
+   ];
+
+   // Root of the images directory
+   $filesApi->setFolder('images');
    $response = $filesApi->create($data);
 
-   // Create a file in some sub-directory (flags in this case) of media/images:
-   $filesApi->setFolder('images/flags');
+   // logos subdirectory of the images directory
+   $filesApi->setFolder('images/logos');
    $response = $filesApi->create($data);
 
-   // Create a file in media/files directory where the asset files are stored:
-   $files = $filesApi->setFolder('assets');
+   // Root of the Asset upload directory
+   $filesApi->setFolder('media');
    $response = $filesApi->create($data);
-
-Creates a file. The file is sent via regular POST files array like a browser sends it during file upload.
 
 .. vale off
 
-**HTTP Request**
+HTTP request
+============
 
 .. vale on
 
 ``POST /files/DIR/new``
 
-.. vale off
+This request doesn't require a Role permission.
 
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
-
-.. code-block:: json
-
-   {
-     "file":{
-       "link":"https://example.com/media/images/2b912b934dd2a4da49a226d0bf68bfea.png",
-       "name":"2b912b934dd2a4da49a226d0bf68bfea.png"
-     }
-   }
-
-**Response Properties**
+Query parameters
+----------------
 
 .. list-table::
+   :widths: 25 25 50
    :header-rows: 1
 
    * - Name
      - Type
      - Description
-   * - ``link``
+   * - ``subdir``
      - string
-     - Appears only for files in image directory, not for Assets
-   * - ``name``
-     - string
-     - File name of newly created file
+     - Path of the subdirectory to upload to, relative to ``DIR``. Refer to :ref:`Directories <files directories>`
 
-.. vale off
+When the last subdirectory in the path doesn't exist, Mautic creates it. Mautic doesn't create missing parent directories.
 
-Delete File
-***********
+POST parameters
+---------------
 
-.. vale on
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
 
-.. code-block:: php
+   * - Name
+     - Type
+     - Description
+   * - ``file``
+     - file
+     - **Required.**
 
-   <?php
-   // Delete a file from root media/images directory:
-   $response = $filesApi->delete($fileName);
+       The file to upload. Mautic accepts the file under any field name. The Mautic API library uses ``file``
 
-   // Delete a file from some sub-directory (flags in this case) of media/images:
-   $filesApi->setFolder('images/flags');
-   $response = $filesApi->delete($fileName);
+Upload one file per request, because the response describes only the last file in the request.
 
-   // Delete a file from media/files directory where the asset files are stored:
-   $files = $filesApi->setFolder('assets');
-   $response = $filesApi->delete($fileName);
+The file's extension must be in **Allowed file extensions** in the Asset Settings of Mautic's Configuration. This setting applies to both directories.
 
-Delete a file.
+Mautic doesn't keep the original filename. It saves the file under a generated name, with the extension that it detects from the file's content. When Mautic can't detect the extension, it uses the original one. The response returns the new name.
 
-.. vale off
+Response
+========
 
-**HTTP Request**
-
-.. vale on
-
-``DELETE /files/DIR/FILE/delete``
-
-.. vale off
-
-**Response**
-
-.. vale on
-
-``Expected Response Code: 200``
+* Returns ``200 OK`` when the request successfully uploads the file.
+* Returns ``406 Not Acceptable`` when the request contains no file or the file's extension isn't allowed.
+* Returns ``406 Not Acceptable`` when ``DIR`` isn't ``images`` or ``media``, Mautic can't write to the directory, or Mautic can't create the subdirectory.
 
 .. code-block:: json
 
    {
-     "success": true
+       "file": {
+           "link": "https://example.com:443/media/images/2b912b934dd2a4da49a226d0bf68bfea.png",
+           "name": "2b912b934dd2a4da49a226d0bf68bfea.png"
+       }
    }
+
+Properties
+----------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``file``
+     - object
+     - The uploaded file
+   * - ``file.link``
+     - string
+     - URL of the uploaded file, including the port number. Returned only for the ``images`` directory
+   * - ``file.name``
+     - string
+     - Generated name of the uploaded file. Use this name to delete the file
+
+.. vale off
+
+Delete file
+***********
+
+.. vale on
+
+Deletes a file from a directory.
+
+.. code-block:: php
+
+   <?php
+
+   // Root of the images directory
+   $filesApi->setFolder('images');
+   $response = $filesApi->delete($fileName);
+
+   // logos subdirectory of the images directory
+   $filesApi->setFolder('images/logos');
+   $response = $filesApi->delete($fileName);
+
+   // Root of the Asset upload directory
+   $filesApi->setFolder('media');
+   $response = $filesApi->delete($fileName);
+
+.. vale off
+
+HTTP request
+============
+
+.. vale on
+
+``DELETE /files/DIR/FILE_NAME/delete``
+
+This request doesn't require a Role permission.
+
+Query parameters
+----------------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``subdir``
+     - string
+     - Path of the subdirectory that contains the file, relative to ``DIR``. Refer to :ref:`Directories <files directories>`
+
+Response
+========
+
+* Returns ``200 OK`` when the request successfully deletes the file.
+* Returns ``404 Not Found`` when the file doesn't exist.
+* Returns ``406 Not Acceptable`` when ``DIR`` isn't ``images`` or ``media``, when the subdirectory doesn't exist, or when Mautic can't write to the directory.
+* Returns ``500 Internal Server Error`` when Mautic can't write to the file.
+
+.. code-block:: json
+
+   {
+       "success": true
+   }
+
+Properties
+----------
+
+.. list-table::
+   :widths: 25 25 50
+   :header-rows: 1
+
+   * - Name
+     - Type
+     - Description
+   * - ``success``
+     - boolean
+     - ``true`` when Mautic deletes the file
