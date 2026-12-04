@@ -1,15 +1,7 @@
-Config parameters
-#################
-
 .. vale off
 
-.. note::
-
-   The content for this page requires a major update. The legacy page contains outdated and potentially inaccurate information. You can still access it in the :xref:`legacy repository`.
-
-   If you're interested in helping develop the new content for this page and others, consider joining the documentation efforts.
-
-   Please read the :xref:`dev docs contributing guidelines` and :xref:`Contributing to Mautic’s documentation` to get started.
+Config parameters
+#################
 
 .. vale on
 
@@ -33,4 +25,4 @@ Use ``Mautic\CoreBundle\Helper\CoreParametersHelper`` to read Mautic's configura
         }
     }
 
-Call ``get(string $name, $default = null)`` to read a single parameter with a fallback value. ``CoreParametersHelper`` also provides ``has()`` to confirm whether a parameter is set and ``all()`` to return every parameter.
+Call ``get(string $name, $default = null)`` to read a single parameter with a fallback value. ``CoreParametersHelper`` also provides ``has()`` to confirm whether a parameter exists and ``all()`` to return every parameter.
